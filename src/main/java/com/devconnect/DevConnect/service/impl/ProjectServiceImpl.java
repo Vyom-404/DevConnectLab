@@ -7,31 +7,31 @@ import com.devconnect.DevConnect.controller.ProjectController.ProjectResponse;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.model.Project;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
+import com.devconnect.DevConnect.repository.ProjectRepository;
 import com.devconnect.DevConnect.service.ProjectService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import jakarta.persistence.EntityManager;
 import java.util.List;
 import java.util.Optional;
 
 @Service
 public class ProjectServiceImpl implements ProjectService {
-    private final EntityManager entityManager;
+    private final ProjectRepository projectRepository;
     private final DeveloperRepository developerRepository;
 
-    public ProjectServiceImpl(EntityManager entityManager, DeveloperRepository developerRepository) {
-        this.entityManager = entityManager;
+    public ProjectServiceImpl(ProjectRepository projectRepository, DeveloperRepository developerRepository) {
+        this.projectRepository = projectRepository;
         this.developerRepository = developerRepository;
     }
 
     @Transactional(readOnly = true)
-    public List<ProjectResponse> getAllProjects() { return entityManager.createQuery("select p from Project p", Project.class).getResultList().stream().map(this::toResponse).toList(); }
+    public List<ProjectResponse> getAllProjects() { return projectRepository.findAll().stream().map(this::toResponse).toList(); }
     @Transactional(readOnly = true)
-    public Optional<ProjectResponse> getProjectById(Long id) { return Optional.ofNullable(entityManager.find(Project.class, id)).map(this::toResponse); }
+    public Optional<ProjectResponse> getProjectById(Long id) { return projectRepository.findById(id).map(this::toResponse); }
     @Transactional(readOnly = true)
-    public List<ProjectResponse> getProjectBySkill(String skill) { return entityManager.createQuery("select distinct p from Project p join p.skills s where lower(s)=lower(:skill)", Project.class).setParameter("skill", skill).getResultList().stream().map(this::toResponse).toList(); }
+    public List<ProjectResponse> getProjectBySkill(String skill) { return projectRepository.findDistinctBySkill(skill).stream().map(this::toResponse).toList(); }
     @Transactional(readOnly = true)
-    public List<ProjectResponse> getProjectByDeveloperId(Long developerId) { return entityManager.createQuery("select p from Project p where p.projectOwner.id=:id", Project.class).setParameter("id", developerId).getResultList().stream().map(this::toResponse).toList(); }
+    public List<ProjectResponse> getProjectByDeveloperId(Long developerId) { return projectRepository.findDistinctByProjectOwner_Id(developerId).stream().map(this::toResponse).toList(); }
 
     @Transactional
     public Optional<ProjectResponse> createProject(CreateProjectRequest request) {
@@ -41,24 +41,24 @@ public class ProjectServiceImpl implements ProjectService {
         project.setProjectTitle(request.getProjectTitle()); project.setProjectDescription(request.getProjectDescription());
         project.setSkills(request.getSkills() == null ? List.of() : request.getSkills());
         project.setProjectOwner(owner.get()); project.setGitHubUrl(request.getGitHubUrl());
-        entityManager.persist(project); return Optional.of(toResponse(project));
+        return Optional.of(toResponse(projectRepository.save(project)));
     }
 
     @Transactional
     public Optional<ProjectResponse> replaceProject(Long id, UpdateProjectRequest request) {
-        Optional<Project> found = Optional.ofNullable(entityManager.find(Project.class, id));
+        Optional<Project> found = projectRepository.findById(id);
         Optional<Developer> owner = developerRepository.findById(request.getDeveloperId());
         if (found.isEmpty() || owner.isEmpty()) return Optional.empty();
         Project project = found.get();
         project.setProjectTitle(request.getProjectTitle()); project.setProjectDescription(request.getProjectDescription());
         project.setSkills(request.getSkills() == null ? List.of() : request.getSkills());
         project.setProjectOwner(owner.get()); project.setGitHubUrl(request.getGitHubUrl());
-        return Optional.of(toResponse(entityManager.merge(project)));
+        return Optional.of(toResponse(projectRepository.save(project)));
     }
 
     @Transactional
     public Optional<ProjectResponse> updateProject(Long id, PatchProjectRequest request) {
-        Optional<Project> found = Optional.ofNullable(entityManager.find(Project.class, id));
+        Optional<Project> found = projectRepository.findById(id);
         if (found.isEmpty()) return Optional.empty();
         Project project = found.get();
         if (request.getDeveloperId() != null) {
@@ -70,7 +70,7 @@ public class ProjectServiceImpl implements ProjectService {
         if (request.getProjectDescription() != null) project.setProjectDescription(request.getProjectDescription());
         if (request.getSkills() != null) project.setSkills(request.getSkills());
         if (request.getGitHubUrl() != null) project.setGitHubUrl(request.getGitHubUrl());
-        return Optional.of(toResponse(entityManager.merge(project)));
+        return Optional.of(toResponse(projectRepository.save(project)));
     }
 
     private ProjectResponse toResponse(Project p) {
