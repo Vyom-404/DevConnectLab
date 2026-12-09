@@ -37,6 +37,9 @@ public interface DeveloperRepository extends JpaRepository<Developer,Long> {
      */
     Optional<Developer> findByEmail(String email);
 
+    boolean existsByEmail(String email);
+    boolean existsByEmailAndIdNot(String email, Long id);
+
 
     /**
      * Derived query : SELECT * FROM developers WHERE phone_number = ?
@@ -45,6 +48,9 @@ public interface DeveloperRepository extends JpaRepository<Developer,Long> {
      * @return
      */
     Optional<Developer> findByPhoneNumber(String phoneNumber);
+
+    boolean existsByPhoneNumber(String phoneNumber);
+    boolean existsByPhoneNumberAndIdNot(String phoneNumber, Long id);
 
 
     @Query("SELECT DISTINCT d FROM Developer d JOIN d.skills s WHERE LOWER(s.name) = LOWER(:skill)")
