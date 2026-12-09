@@ -2,100 +2,83 @@ package com.devconnect.DevConnect.controller;
 
 import com.devconnect.DevConnect.model.Project;
 import com.devconnect.DevConnect.service.ProjectService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/projects")
 public class ProjectController {
-
-    private final ProjectService projectService;
-
-    public ProjectController(ProjectService projectService) {
-        this.projectService = projectService;
+    public static class CreateProjectRequest extends ProjectInput { }
+    public static class UpdateProjectRequest extends ProjectInput { }
+    public static class PatchProjectRequest {
+        private String projectTitle, projectDescription, gitHubUrl;
+        private java.util.List<String> skills; private Long developerId;
+        public String getProjectTitle(){return projectTitle;} public void setProjectTitle(String v){projectTitle=v;}
+        public String getProjectDescription(){return projectDescription;} public void setProjectDescription(String v){projectDescription=v;}
+        public String getGitHubUrl(){return gitHubUrl;} public void setGitHubUrl(String v){gitHubUrl=v;}
+        public java.util.List<String> getSkills(){return skills;} public void setSkills(java.util.List<String> v){skills=v;}
+        public Long getDeveloperId(){return developerId;} public void setDeveloperId(Long v){developerId=v;}
     }
+    public static class ProjectInput {
+        @jakarta.validation.constraints.NotBlank private String projectTitle;
+        @jakarta.validation.constraints.NotBlank private String projectDescription;
+        private String gitHubUrl;
+        private java.util.List<String> skills;
+        @jakarta.validation.constraints.NotNull private Long developerId;
+        public String getProjectTitle(){return projectTitle;} public void setProjectTitle(String v){projectTitle=v;}
+        public String getProjectDescription(){return projectDescription;} public void setProjectDescription(String v){projectDescription=v;}
+        public String getGitHubUrl(){return gitHubUrl;} public void setGitHubUrl(String v){gitHubUrl=v;}
+        public java.util.List<String> getSkills(){return skills;} public void setSkills(java.util.List<String> v){skills=v;}
+        public Long getDeveloperId(){return developerId;} public void setDeveloperId(Long v){developerId=v;}
+    }
+    public record ProjectResponse(Long projectId, String projectTitle, String projectDescription,
+            java.util.List<String> skills, Long developerId, java.time.LocalDateTime projectCreatedAt, String gitHubUrl) {
+        static ProjectResponse from(Project p) { return new ProjectResponse(p.getProjectId(), p.getProjectTitle(), p.getProjectDescription(), p.getSkills(), p.getProjectOwner().getId(), p.getProjectCreatedAt(), p.getGitHubUrl()); }
+    }
+    private final ProjectService projectService;
+    public ProjectController(ProjectService projectService) { this.projectService = projectService; }
 
     @GetMapping
-    public ResponseEntity<List<Project>> getAllProjects() {
-
-        List<Project> projects = projectService.getAllProjects();
-        if(projects == null || projects.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
-
-        return ResponseEntity.status(HttpStatus.OK).body(projects);
-
-
+    public List<ProjectResponse> getAllProjects() {
+        return projectService.getAllProjects().stream().map(ProjectResponse::from).toList();
     }
 
     @GetMapping("/{projectId}")
-    public ResponseEntity<Project> getProjectById(@PathVariable Long projectId) {
-        Project project = projectService.getProjectById(projectId);
-
-        if (project == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(project);
-
+    public ResponseEntity<ProjectResponse> getProjectById(@PathVariable Long projectId) {
+        return projectService.getProjectById(projectId).map(p -> ResponseEntity.ok(ProjectResponse.from(p)))
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<Project>> getProjectBySkill(@RequestParam String skill) {
-        List<Project> projects = projectService.getProjectBySkill(skill);
-
-        if(projects == null || projects.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.status(HttpStatus.OK).body(projects);
+    public List<ProjectResponse> getProjectBySkill(@RequestParam String skill) {
+        return projectService.getProjectBySkill(skill).stream().map(ProjectResponse::from).toList();
     }
 
     @GetMapping("/developer/{developerId}")
-    public ResponseEntity<List<Project>> getProjectByDeveloperId(@PathVariable Long developerId) {
-        List<Project> projects = projectService.getProjectByDeveloperId(developerId);
-
-        if(projects == null || projects.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.status(HttpStatus.OK).body(projects);
+    public List<ProjectResponse> getProjectsByDeveloperId(@PathVariable Long developerId) {
+        return projectService.getProjectByDeveloperId(developerId).stream().map(ProjectResponse::from).toList();
     }
 
     @PostMapping
-    public ResponseEntity<Project> createProject(@RequestBody Project project) {
-        Project newProject = projectService.createProject(project);
-        if(newProject == null) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        }
-        return ResponseEntity.status(HttpStatus.CREATED).body(newProject);
-
+    public ResponseEntity<ProjectResponse> createProject(@Valid @RequestBody CreateProjectRequest request) {
+        return projectService.createProject(request).map(p -> ResponseEntity.status(HttpStatus.CREATED).body(ProjectResponse.from(p)))
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PutMapping("/{projectId}")
-    public ResponseEntity<Project> replaceProject(@PathVariable Long projectId,
-                                                  @RequestBody Project project) {
-        Project newProject = projectService.replaceProject(projectId, project);
-        if(newProject == null) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok(newProject);
+    public ResponseEntity<ProjectResponse> replaceProject(@PathVariable Long projectId,
+            @Valid @RequestBody UpdateProjectRequest request) {
+        return projectService.replaceProject(projectId, request).map(p -> ResponseEntity.ok(ProjectResponse.from(p)))
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PatchMapping("/{projectId}")
-    public ResponseEntity<Project> updateProject(@PathVariable Long projectId,
-                                                 @RequestBody Map<String, Object> updatedValues) {
-        Project newProject = projectService.updateProject(projectId, updatedValues);
-        if(newProject == null) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok(newProject);
-
+    public ResponseEntity<ProjectResponse> updateProject(@PathVariable Long projectId,
+            @Valid @RequestBody PatchProjectRequest request) {
+        return projectService.updateProject(projectId, request).map(p -> ResponseEntity.ok(ProjectResponse.from(p)))
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
-
-
-
 }

@@ -1,6 +1,7 @@
 package com.devconnect.DevConnect.dto.developer;
 
 import jakarta.validation.constraints.*;
+import java.util.List;
 
 public class CreateDeveloperRequest {
 
@@ -16,6 +17,12 @@ public class CreateDeveloperRequest {
     @NotBlank(message = "Bio is required and must not be blank")
     @Size(max = 2000, message = "Bio must not exceed 2000 characters")
     private String bio;
+
+    @NotBlank(message = "Phone number is required")
+    private String phoneNumber;
+
+    private String city;
+    private List<String> skills;
 
     @NotNull(message = "Years of experience is required")
     @PositiveOrZero(message = "Years of experience cannot be negative")
@@ -71,6 +78,13 @@ public class CreateDeveloperRequest {
     public String getBio() {
         return bio;
     }
+
+    public String getPhoneNumber() { return phoneNumber; }
+    public void setPhoneNumber(String phoneNumber) { this.phoneNumber = phoneNumber; }
+    public String getCity() { return city; }
+    public void setCity(String city) { this.city = city; }
+    public List<String> getSkills() { return skills; }
+    public void setSkills(List<String> skills) { this.skills = skills; }
 
     public void setBio(String bio) {
         this.bio = bio;

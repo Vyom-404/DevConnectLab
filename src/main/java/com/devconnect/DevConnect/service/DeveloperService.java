@@ -1,44 +1,19 @@
 package com.devconnect.DevConnect.service;
 
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
+import com.devconnect.DevConnect.controller.DeveloperController.PatchDeveloperRequest;
+import com.devconnect.DevConnect.controller.DeveloperController.UpdateDeveloperRequest;
 import com.devconnect.DevConnect.model.Developer;
-
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 public interface DeveloperService {
+    class DuplicateDeveloperException extends RuntimeException { }
 
-    /*
-    Retrieves all the developer profiles
-     */
     List<Developer> getAllDevelopers();
-
-    /*
-    Retrieves a developer profile by ID
-     */
     Optional<Developer> getDeveloperById(Long id);
-
-    /*
-    Search developers by skill(Case-Sensitive)
-     */
     List<Developer> getDeveloperBySkill(String skill);
-
-    /*
-    Create a new Developer Profile
-     */
-    Developer createDeveloper(CreateDeveloperRequest createDeveloperRequest);
-
-    /*
-    Update the complete Developer Profile
-     */
-    Developer replaceDeveloper(Long id, Developer developer);
-
-    /*
-    Partially update a developer profile
-     */
-    Developer updateDeveloper(Long id, Map<String, Object> updates);
-
-
-
+    Developer createDeveloper(CreateDeveloperRequest request);
+    Optional<Developer> replaceDeveloper(Long id, UpdateDeveloperRequest request);
+    Optional<Developer> updateDeveloper(Long id, PatchDeveloperRequest request);
 }
