@@ -40,8 +40,8 @@ public class DeveloperServiceImpl implements DeveloperService {
 
     @Transactional
     public Optional<DeveloperResponse> createDeveloper(CreateDeveloperRequest request) {
-        if (developerRepository.findByEmail(request.getEmail()).isPresent()
-                || developerRepository.findByPhoneNumber(request.getPhoneNumber()).isPresent()) return Optional.empty();
+        if (developerRepository.existsByEmail(request.getEmail())
+                || developerRepository.existsByPhoneNumber(request.getPhoneNumber())) return Optional.empty();
         Developer developer = new Developer();
         developer.setName(request.getName()); developer.setEmail(request.getEmail());
         developer.setPhoneNumber(request.getPhoneNumber()); developer.setBio(request.getBio());
@@ -90,8 +90,8 @@ public class DeveloperServiceImpl implements DeveloperService {
                 d.getGithubInURL(), d.getYearsOfExperience(), d.getCreatedAt(), d.getUpdatedAt());
     }
 
-    private boolean duplicateEmail(String email, Long id) { return developerRepository.findByEmail(email).filter(d -> !d.getId().equals(id)).isPresent(); }
-    private boolean duplicatePhone(String phone, Long id) { return developerRepository.findByPhoneNumber(phone).filter(d -> !d.getId().equals(id)).isPresent(); }
+    private boolean duplicateEmail(String email, Long id) { return developerRepository.existsByEmailAndIdNot(email, id); }
+    private boolean duplicatePhone(String phone, Long id) { return developerRepository.existsByPhoneNumberAndIdNot(phone, id); }
 
     private List<Skill> resolveSkills(List<String> names) {
         if (names == null) return List.of();
