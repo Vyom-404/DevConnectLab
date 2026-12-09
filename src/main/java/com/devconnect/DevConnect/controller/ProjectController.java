@@ -14,8 +14,8 @@ public class ProjectController {
     public static class UpdateProjectRequest extends ProjectInput { }
     /** Null values, whether omitted or explicit, are unchanged. Send an empty skills list to clear skills. */
     public static class PatchProjectRequest {
-        @jakarta.validation.constraints.NotBlank private String projectTitle;
-        @jakarta.validation.constraints.NotBlank private String projectDescription;
+        @jakarta.validation.constraints.Size(min = 1) private String projectTitle;
+        @jakarta.validation.constraints.Size(min = 1) private String projectDescription;
         private String gitHubUrl;
         private java.util.List<String> skills;
         @jakarta.validation.constraints.Positive private Long developerId;
