@@ -14,10 +14,20 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/api/v1/developers")
 public class DeveloperController {
+    /** Full replacement contract: same editable fields and validation as create; server fields are excluded. */
     public static class UpdateDeveloperRequest extends com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest { }
+    /**
+     * Partial update contract. Null values, whether omitted or explicitly supplied, are treated as unchanged.
+     * To clear a collection, send an empty list; nullable scalar fields cannot currently be cleared with PATCH.
+     */
     public static class PatchDeveloperRequest {
-        private String name, email, phoneNumber, bio, city, githubUrl, linkedInUrl;
-        private Integer yearsOfExperience;
+        @jakarta.validation.constraints.Size(min = 2, max = 100) private String name;
+        @jakarta.validation.constraints.Email @jakarta.validation.constraints.Size(max = 100) private String email;
+        private String phoneNumber;
+        @jakarta.validation.constraints.Size(max = 2000) private String bio;
+        private String city;
+        private String githubUrl, linkedInUrl;
+        @jakarta.validation.constraints.PositiveOrZero @jakarta.validation.constraints.Max(60) private Integer yearsOfExperience;
         private java.util.List<String> skills;
         public String getName(){return name;} public void setName(String v){name=v;}
         public String getEmail(){return email;} public void setEmail(String v){email=v;}

@@ -13,15 +13,20 @@ import java.util.List;
 public class ProjectController {
     public static class CreateProjectRequest extends ProjectInput { }
     public static class UpdateProjectRequest extends ProjectInput { }
+    /** Null values, whether omitted or explicit, are unchanged. Send an empty skills list to clear skills. */
     public static class PatchProjectRequest {
-        private String projectTitle, projectDescription, gitHubUrl;
-        private java.util.List<String> skills; private Long developerId;
+        @jakarta.validation.constraints.NotBlank private String projectTitle;
+        @jakarta.validation.constraints.NotBlank private String projectDescription;
+        private String gitHubUrl;
+        private java.util.List<String> skills;
+        @jakarta.validation.constraints.Positive private Long developerId;
         public String getProjectTitle(){return projectTitle;} public void setProjectTitle(String v){projectTitle=v;}
         public String getProjectDescription(){return projectDescription;} public void setProjectDescription(String v){projectDescription=v;}
         public String getGitHubUrl(){return gitHubUrl;} public void setGitHubUrl(String v){gitHubUrl=v;}
         public java.util.List<String> getSkills(){return skills;} public void setSkills(java.util.List<String> v){skills=v;}
         public Long getDeveloperId(){return developerId;} public void setDeveloperId(Long v){developerId=v;}
     }
+    /** Editable project fields for create and full replacement; project ID and creation time are server-controlled. */
     public static class ProjectInput {
         @jakarta.validation.constraints.NotBlank private String projectTitle;
         @jakarta.validation.constraints.NotBlank private String projectDescription;

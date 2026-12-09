@@ -3,6 +3,7 @@ package com.devconnect.DevConnect.dto.developer;
 import jakarta.validation.constraints.*;
 import java.util.List;
 
+/** Editable developer fields for creation. IDs and timestamps are assigned by the server. */
 public class CreateDeveloperRequest {
 
     @NotBlank(message = "Name is required and must not be blank")
