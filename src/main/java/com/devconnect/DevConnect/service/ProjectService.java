@@ -4,15 +4,16 @@ import com.devconnect.DevConnect.controller.ProjectController.CreateProjectReque
 import com.devconnect.DevConnect.controller.ProjectController.PatchProjectRequest;
 import com.devconnect.DevConnect.controller.ProjectController.UpdateProjectRequest;
 import com.devconnect.DevConnect.model.Project;
+import com.devconnect.DevConnect.controller.ProjectController.ProjectResponse;
 import java.util.List;
 import java.util.Optional;
 
 public interface ProjectService {
-    List<Project> getAllProjects();
-    Optional<Project> getProjectById(Long projectId);
-    List<Project> getProjectBySkill(String skill);
-    List<Project> getProjectByDeveloperId(Long developerId);
-    Optional<Project> createProject(CreateProjectRequest request);
-    Optional<Project> replaceProject(Long projectId, UpdateProjectRequest request);
-    Optional<Project> updateProject(Long projectId, PatchProjectRequest request);
+    List<ProjectResponse> getAllProjects();
+    Optional<ProjectResponse> getProjectById(Long projectId);
+    List<ProjectResponse> getProjectBySkill(String skill);
+    List<ProjectResponse> getProjectByDeveloperId(Long developerId);
+    Optional<ProjectResponse> createProject(CreateProjectRequest request);
+    Optional<ProjectResponse> replaceProject(Long projectId, UpdateProjectRequest request);
+    Optional<ProjectResponse> updateProject(Long projectId, PatchProjectRequest request);
 }
