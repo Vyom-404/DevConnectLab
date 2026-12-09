@@ -3,6 +3,7 @@ package com.devconnect.DevConnect.service.impl;
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
 import com.devconnect.DevConnect.controller.DeveloperController.PatchDeveloperRequest;
 import com.devconnect.DevConnect.controller.DeveloperController.UpdateDeveloperRequest;
+import com.devconnect.DevConnect.controller.DeveloperController.DeveloperResponse;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.model.Skill;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
@@ -24,25 +25,34 @@ public class DeveloperServiceImpl implements DeveloperService {
         this.entityManager = entityManager;
     }
 
-    public List<Developer> getAllDevelopers() { return developerRepository.findAll(); }
-    public Optional<Developer> getDeveloperById(Long id) { return developerRepository.findById(id); }
-    public List<Developer> getDeveloperBySkill(String skill) { return developerRepository.getDeveloperBySkill(skill); }
+    @Transactional(readOnly = true)
+    public List<DeveloperResponse> getAllDevelopers() {
+        return developerRepository.findAll().stream().map(this::toResponse).toList();
+    }
+    @Transactional(readOnly = true)
+    public Optional<DeveloperResponse> getDeveloperById(Long id) {
+        return developerRepository.findById(id).map(this::toResponse);
+    }
+    @Transactional(readOnly = true)
+    public List<DeveloperResponse> getDeveloperBySkill(String skill) {
+        return developerRepository.getDeveloperBySkill(skill).stream().map(this::toResponse).toList();
+    }
 
     @Transactional
-    public Developer createDeveloper(CreateDeveloperRequest request) {
+    public Optional<DeveloperResponse> createDeveloper(CreateDeveloperRequest request) {
         if (developerRepository.findByEmail(request.getEmail()).isPresent()
-                || developerRepository.findByPhoneNumber(request.getPhoneNumber()).isPresent()) return null;
+                || developerRepository.findByPhoneNumber(request.getPhoneNumber()).isPresent()) return Optional.empty();
         Developer developer = new Developer();
         developer.setName(request.getName()); developer.setEmail(request.getEmail());
         developer.setPhoneNumber(request.getPhoneNumber()); developer.setBio(request.getBio());
         developer.setCity(request.getCity()); developer.setYearsOfExperience(request.getYearsOfExperience().doubleValue());
         developer.setGithubInURL(request.getGithubUrl()); developer.setLinkedInURL(request.getLinkedInUrl());
         developer.setSkills(resolveSkills(request.getSkills()));
-        return developerRepository.save(developer);
+        return Optional.of(toResponse(developerRepository.save(developer)));
     }
 
     @Transactional
-    public Optional<Developer> replaceDeveloper(Long id, UpdateDeveloperRequest request) {
+    public Optional<DeveloperResponse> replaceDeveloper(Long id, UpdateDeveloperRequest request) {
         Optional<Developer> found = developerRepository.findById(id);
         if (found.isEmpty()) return Optional.empty();
         Developer d = found.get();
@@ -52,11 +62,11 @@ public class DeveloperServiceImpl implements DeveloperService {
         d.setYearsOfExperience(request.getYearsOfExperience() == null ? null : request.getYearsOfExperience().doubleValue());
         d.setGithubInURL(request.getGithubUrl()); d.setLinkedInURL(request.getLinkedInUrl());
         d.setSkills(resolveSkills(request.getSkills()));
-        return Optional.of(developerRepository.save(d));
+        return Optional.of(toResponse(developerRepository.save(d)));
     }
 
     @Transactional
-    public Optional<Developer> updateDeveloper(Long id, PatchDeveloperRequest request) {
+    public Optional<DeveloperResponse> updateDeveloper(Long id, PatchDeveloperRequest request) {
         Optional<Developer> found = developerRepository.findById(id);
         if (found.isEmpty()) return Optional.empty();
         Developer d = found.get();
@@ -71,7 +81,13 @@ public class DeveloperServiceImpl implements DeveloperService {
         if (request.getGithubUrl() != null) d.setGithubInURL(request.getGithubUrl());
         if (request.getLinkedInUrl() != null) d.setLinkedInURL(request.getLinkedInUrl());
         if (request.getSkills() != null) d.setSkills(resolveSkills(request.getSkills()));
-        return Optional.of(developerRepository.save(d));
+        return Optional.of(toResponse(developerRepository.save(d)));
+    }
+
+    private DeveloperResponse toResponse(Developer d) {
+        return new DeveloperResponse(d.getId(), d.getName(), d.getEmail(), d.getPhoneNumber(), d.getBio(),
+                d.getCity(), d.getSkills().stream().map(Skill::getName).toList(), d.getLinkedInURL(),
+                d.getGithubInURL(), d.getYearsOfExperience(), d.getCreatedAt(), d.getUpdatedAt());
     }
 
     private boolean duplicateEmail(String email, Long id) { return developerRepository.findByEmail(email).filter(d -> !d.getId().equals(id)).isPresent(); }
