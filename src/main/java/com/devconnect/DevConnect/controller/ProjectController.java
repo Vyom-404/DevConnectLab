@@ -1,5 +1,9 @@
 package com.devconnect.DevConnect.controller;
 
+import com.devconnect.DevConnect.dto.project.CreateProjectRequest;
+import com.devconnect.DevConnect.dto.project.PatchProjectRequest;
+import com.devconnect.DevConnect.dto.project.ProjectResponse;
+import com.devconnect.DevConnect.dto.project.UpdateProjectRequest;
 import com.devconnect.DevConnect.service.ProjectService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -10,36 +14,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/projects")
 public class ProjectController {
-    public static class CreateProjectRequest extends ProjectInput { }
-    public static class UpdateProjectRequest extends ProjectInput { }
-    /** Null values, whether omitted or explicit, are unchanged. Send an empty skills list to clear skills. */
-    public static class PatchProjectRequest {
-        @jakarta.validation.constraints.Size(min = 1) private String projectTitle;
-        @jakarta.validation.constraints.Size(min = 1) private String projectDescription;
-        private String gitHubUrl;
-        private java.util.List<String> skills;
-        @jakarta.validation.constraints.Positive private Long developerId;
-        public String getProjectTitle(){return projectTitle;} public void setProjectTitle(String v){projectTitle=v;}
-        public String getProjectDescription(){return projectDescription;} public void setProjectDescription(String v){projectDescription=v;}
-        public String getGitHubUrl(){return gitHubUrl;} public void setGitHubUrl(String v){gitHubUrl=v;}
-        public java.util.List<String> getSkills(){return skills;} public void setSkills(java.util.List<String> v){skills=v;}
-        public Long getDeveloperId(){return developerId;} public void setDeveloperId(Long v){developerId=v;}
-    }
-    /** Editable project fields for create and full replacement; project ID and creation time are server-controlled. */
-    public static class ProjectInput {
-        @jakarta.validation.constraints.NotBlank private String projectTitle;
-        @jakarta.validation.constraints.NotBlank private String projectDescription;
-        private String gitHubUrl;
-        private java.util.List<String> skills;
-        @jakarta.validation.constraints.NotNull private Long developerId;
-        public String getProjectTitle(){return projectTitle;} public void setProjectTitle(String v){projectTitle=v;}
-        public String getProjectDescription(){return projectDescription;} public void setProjectDescription(String v){projectDescription=v;}
-        public String getGitHubUrl(){return gitHubUrl;} public void setGitHubUrl(String v){gitHubUrl=v;}
-        public java.util.List<String> getSkills(){return skills;} public void setSkills(java.util.List<String> v){skills=v;}
-        public Long getDeveloperId(){return developerId;} public void setDeveloperId(Long v){developerId=v;}
-    }
-    public record ProjectResponse(Long projectId, String projectTitle, String projectDescription,
-            java.util.List<String> skills, Long developerId, java.time.LocalDateTime projectCreatedAt, String gitHubUrl) { }
     private final ProjectService projectService;
     public ProjectController(ProjectService projectService) { this.projectService = projectService; }
 

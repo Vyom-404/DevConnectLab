@@ -1,9 +1,9 @@
 package com.devconnect.DevConnect.service.impl;
 
-import com.devconnect.DevConnect.controller.ProjectController.CreateProjectRequest;
-import com.devconnect.DevConnect.controller.ProjectController.PatchProjectRequest;
-import com.devconnect.DevConnect.controller.ProjectController.UpdateProjectRequest;
-import com.devconnect.DevConnect.controller.ProjectController.ProjectResponse;
+import com.devconnect.DevConnect.dto.project.CreateProjectRequest;
+import com.devconnect.DevConnect.dto.project.PatchProjectRequest;
+import com.devconnect.DevConnect.dto.project.ProjectResponse;
+import com.devconnect.DevConnect.dto.project.UpdateProjectRequest;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.model.Project;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
