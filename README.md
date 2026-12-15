@@ -1,6 +1,4 @@
-# DevConnect API
-
-**Group:** Add your course group name here.
+# DevConnect
 
 Spring Boot REST API for developer profiles and projects. Java 17, Spring Data JPA, PostgreSQL.
 
@@ -36,7 +34,7 @@ The API listens on `http://localhost:8080`. Hibernate uses `ddl-auto=update` for
 
 ## DTO fields
 
-- **Developer create/PUT request:** `name`, `email`, `phoneNumber`, `bio`, `city`, `githubUrl`, and `linkedInUrl` are strings; `yearsOfExperience` is a number; `skills` is a string array. PUT supplies the complete editable profile.
+- **Developer create/PUT request:** `name`, `email`, `phoneNumber`, `bio`, `city`, `githubUrl`, and `linkedInUrl` are strings; `yearsOfExperience` is a number; `skills` is a string array. `phoneNumber` must use `+<country code>-<number>` format (for example, `+91-9876543210`). PUT supplies the complete editable profile.
 - **Developer PATCH request:** any subset of those fields. Omitted and explicit `null` values are unchanged; send `skills: []` to clear skills.
 - **Developer response:** `id` is the generated ID; `name`, `email`, `phoneNumber`, `bio`, `city`, `linkedInUrl`, and `githubUrl` are strings; `skills` is an array of skill names; `yearsOfExperience` is numeric; `createdAt` and `updatedAt` are timestamps.
 - **Project create/PUT request:** `projectTitle`, `projectDescription`, and `gitHubUrl` are strings; `skills` is a string array; `developerId` is the existing owner’s ID. PUT supplies the complete editable project.

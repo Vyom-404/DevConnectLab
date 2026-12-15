@@ -20,6 +20,10 @@ public class CreateDeveloperRequest {
     private String bio;
 
     @NotBlank(message = "Phone number is required")
+    @Pattern(
+            regexp = "^\\+[1-9]\\d{0,2}-\\d{5,16}$",
+            message = "Phone number must follow +<Country Code>-<PhoneNumber> format (e.g., +91-9876543210)"
+    )
     private String phoneNumber;
 
     private String city;

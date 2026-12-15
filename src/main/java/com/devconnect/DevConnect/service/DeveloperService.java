@@ -1,10 +1,9 @@
 package com.devconnect.DevConnect.service;
 
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
-import com.devconnect.DevConnect.controller.DeveloperController.PatchDeveloperRequest;
-import com.devconnect.DevConnect.controller.DeveloperController.UpdateDeveloperRequest;
-import com.devconnect.DevConnect.model.Developer;
-import com.devconnect.DevConnect.controller.DeveloperController.DeveloperResponse;
+import com.devconnect.DevConnect.dto.developer.DeveloperResponse;
+import com.devconnect.DevConnect.dto.developer.PatchDeveloperRequest;
+import com.devconnect.DevConnect.dto.developer.UpdateDeveloperRequest;
 import java.util.List;
 import java.util.Optional;
 

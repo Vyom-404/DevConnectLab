@@ -1,9 +1,9 @@
 package com.devconnect.DevConnect.service.impl;
 
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
-import com.devconnect.DevConnect.controller.DeveloperController.PatchDeveloperRequest;
-import com.devconnect.DevConnect.controller.DeveloperController.UpdateDeveloperRequest;
-import com.devconnect.DevConnect.controller.DeveloperController.DeveloperResponse;
+import com.devconnect.DevConnect.dto.developer.DeveloperResponse;
+import com.devconnect.DevConnect.dto.developer.PatchDeveloperRequest;
+import com.devconnect.DevConnect.dto.developer.UpdateDeveloperRequest;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.model.Skill;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
@@ -40,8 +40,9 @@ public class DeveloperServiceImpl implements DeveloperService {
 
     @Transactional
     public Optional<DeveloperResponse> createDeveloper(CreateDeveloperRequest request) {
-        if (developerRepository.existsByEmail(request.getEmail())
-                || developerRepository.existsByPhoneNumber(request.getPhoneNumber())) return Optional.empty();
+        if (developerRepository.findByEmailOrPhoneNumber(request.getEmail(), request.getPhoneNumber()).isPresent()) {
+            return Optional.empty();
+        }
         Developer developer = new Developer();
         developer.setName(request.getName()); developer.setEmail(request.getEmail());
         developer.setPhoneNumber(request.getPhoneNumber()); developer.setBio(request.getBio());

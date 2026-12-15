@@ -49,6 +49,8 @@ public interface DeveloperRepository extends JpaRepository<Developer,Long> {
      */
     Optional<Developer> findByPhoneNumber(String phoneNumber);
 
+    Optional<Developer> findByEmailOrPhoneNumber(String email, String phoneNumber);
+
     boolean existsByPhoneNumber(String phoneNumber);
     boolean existsByPhoneNumberAndIdNot(String phoneNumber, Long id);
 
